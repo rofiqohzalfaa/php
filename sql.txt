@@ -1,0 +1,124 @@
+-- database surabaya on budget
+DROP TABLE IF EXISTS budget_item;
+DROP TABLE IF EXISTS fitur;
+DROP TABLE IF EXISTS review;
+DROP TABLE IF EXISTS foto;
+DROP TABLE IF EXISTS tempat;
+DROP TABLE IF EXISTS kategori;
+
+-- fungsi drop table itu buat menghapus tabel yang dimaksud, jadi ketika kodingan ini dijalankan, tabel lama akan dihapus
+
+create table if not exists kategori (
+  id_kategori      INT          AUTO_INCREMENT PRIMARY KEY,
+  nama_kategori    VARCHAR(255),
+  icon             VARCHAR(255),
+  deskripsi        TEXT,
+  warna_gradient   VARCHAR(255)
+);
+
+INSERT INTO kategori
+(nama_kategori, icon, deskripsi, warna_gradient)
+VALUES
+('Warung', '🍜', 'Warung makan murah meriah',
+ 'linear-gradient(135deg,#7c4a4a,#5a3f2d)'),
+('Cafe', '☕', 'Nongki hemat dan nyaman',
+ 'linear-gradient(135deg,#7c4a2a,#5a2d10)'),
+('NongkiNonstop', '🍽️', 'Buka hingga 24 jam',
+ 'linear-gradient(135deg,#4a5a7c,#2d3d5a)'),
+('Wisata', '🏝️', 'Tempat wisata gratis & murah',
+ 'linear-gradient(135deg,#5f8f6b,#3e6b4d)'),
+('FashionCewek', '👗', 'Fashion wanita budget-friendly',
+ 'linear-gradient(135deg,#b86fa1,#8e4f7a)'),
+('FashionCowok', '👕', 'Fashion pria terjangkau',
+ 'linear-gradient(135deg,#5a78c9,#3d5ea8)');
+
+create table if not exists tempat (
+  id_tempat    INT          AUTO_INCREMENT PRIMARY KEY,
+  id_kategori  INT,
+  nama         VARCHAR(255),
+  alamat       TEXT,
+  jam_buka     VARCHAR(255),
+  harga_min    INT,
+  harga_max    INT,
+  deskripsi    VARCHAR(255),
+  rating       INT,
+  rating_text  VARCHAR(255),
+
+  FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori)
+
+);
+
+INSERT INTO tempat (id_kategori,nama,alamat,jam_buka,harga_min,harga_max,rating,rating_text) 
+VALUES
+(1,'Warung Kane','Jl. Keputih Perintis IV No.18','09.00-21.00',12000,25000,4.8,'4.8/5'),
+(1,'Depot Tombo Luwe','Jl. Arief Rahman Hakim No.52A','Setiap hari',10000,25000,4.8,'4.8/5'),
+(2,'Choky Spaghetti & Coffee','Jl. Keputih Tegal I No.27','10.00-22.00',25000,50000,4.4,'4.4/5'),
+(4,'Taman Grand Harvest','Balas Klumprik, Wiyung','06.00-22.00',0,0,4.6,'4.6/5'),
+(5,'Rubylicious','Surabaya','Setiap hari',50000,150000,4.5,'4.5/5');
+
+create table if not exists foto (
+  id_foto     INT      AUTO_INCREMENT PRIMARY KEY,
+  id_tempat   INT,
+  url_foto    VARCHAR(255),
+  urutan      INT,
+
+  FOREIGN KEY (id_tempat) REFERENCES tempat(id_tempat)
+
+);
+
+INSERT INTO foto (id_tempat, url_foto, urutan) 
+VALUES
+(1,'https://lh3.googleusercontent.com/.../warung-kane.jpg',1),
+(2,'https://lh3.googleusercontent.com/.../tombo-luwe.jpg',1),
+(3,'https://i.gojekapi.com/.../choky.jpg',1);
+
+create table if not exists review (
+  id_review   INT       AUTO_INCREMENT PRIMARY KEY,
+  id_tempat   INT,
+  isi_review  VARCHAR(255),
+  rating      INT,
+  tanggal     VARCHAR(255),
+
+  FOREIGN KEY (id_tempat) REFERENCES tempat(id_tempat)
+
+);
+
+INSERT INTO review (id_tempat, isi_review, rating) 
+VALUES
+(1,'Porsinya banyak dan enak',5),
+(1,'Harga cocok buat anak kos',5),
+(2,'Murah dan bikin kenyang',5),
+(4,'Cocok buat nongki dan cari suasana segar',5);
+
+create table if not exists fitur (
+  id_fitur      INT         AUTO_INCREMENT PRIMARY KEY,
+  id_tempat     INT,
+  nama_fitur    VARCHAR(255),
+
+  FOREIGN KEY (id_tempat) REFERENCES tempat(id_tempat)
+
+);
+
+INSERT INTO fitur (id_tempat, nama_fitur) VALUES
+(1,'🍚 Masakan rumahan'),
+(1,'💸 Ramah kantong'),
+(1,'👨‍🎓 Favorit mahasiswa'),
+(4,'🌿 Taman hijau luas'),
+(4,'📸 Instagramable'),
+(4,'💰 Gratis');
+
+create table if not exists budget_item (
+  id_budget       INT          AUTO_INCREMENT PRIMARY KEY,
+  id_tempat       INT,
+  nama_item       VARCHAR(255),
+  harga_min_item  INT,
+
+  FOREIGN KEY (id_tempat) REFERENCES tempat(id_tempat)
+
+);
+
+INSERT INTO budget_item (id_tempat, nama_item, harga_min_item) VALUES
+(1,'Nasi + 1 lauk + sayur', 12000),
+(2,'Mie ayam biasa',        10000),
+(4,'Masuk taman',           0),
+(3,'Kopi susu',             25000);
